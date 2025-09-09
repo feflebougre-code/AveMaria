@@ -1,10 +1,155 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>AveCounter</title>
-</head>
-<body>
-  <h1>Hello from AveCounter</h1>
-</body>
-</html>
+diff --git a//dev/null b/index.html
+index 0000000000000000000000000000000000000000..1e9b859c427c3728ff9ecbd6405c6e5ccfa12772 100644
+--- a//dev/null
++++ b/index.html
+@@ -0,0 +1,150 @@
++<!DOCTYPE html>
++<html lang="en">
++<head>
++  <meta charset="UTF-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1.0">
++  <title>AveCounter</title>
++  <style>
++    body {
++      font-family: Arial, sans-serif;
++      background: #ffffff;
++      color: #1a3d7c;
++      margin: 0;
++      display: flex;
++      justify-content: center;
++    }
++    #app {
++      max-width: 600px;
++      width: 100%;
++      padding: 1rem;
++    }
++    h1 {
++      text-align: center;
++      color: #1a3d7c;
++    }
++    input {
++      width: 100%;
++      padding: 0.5rem;
++      margin-bottom: 0.5rem;
++      border: 1px solid #d4af37;
++      border-radius: 4px;
++    }
++    .buttons {
++      display: flex;
++      gap: 0.5rem;
++      margin: 0.5rem 0;
++    }
++    .buttons button {
++      flex: 1;
++      padding: 0.6rem;
++      border: none;
++      border-radius: 4px;
++      font-size: 1rem;
++      background: #2a6eb4;
++      color: #fff;
++    }
++    .buttons button[data-count="53"] {
++      background: #d4af37;
++      color: #1a3d7c;
++    }
++    .totals {
++      background: #f0f8ff;
++      border: 1px solid #d4af37;
++      border-radius: 4px;
++      padding: 0.5rem;
++      margin-top: 1rem;
++    }
++    .totals p {
++      margin: 0.25rem 0;
++    }
++    @media (max-width: 480px) {
++      .buttons {
++        flex-direction: column;
++      }
++    }
++  </style>
++</head>
++<body>
++  <div id="app">
++    <h1>AveCounter</h1>
++    <div id="nicknamePrompt">
++      <p>Welcome, dear friend. Please share your nickname:</p>
++      <input type="text" id="nicknameInput" placeholder="Your nickname">
++      <button id="saveNickname">Save</button>
++    </div>
++    <div id="main" style="display:none;">
++      <p id="welcome"></p>
++      <input type="text" id="intention" placeholder="Intention (optional)">
++      <div class="buttons">
++        <button data-count="1">Add 1</button>
++        <button data-count="10">Add 10</button>
++        <button data-count="53">Add 53</button>
++      </div>
++      <div class="totals">
++        <p>Today: <span id="todayCount">0</span></p>
++        <p>This Week: <span id="weekCount">0</span></p>
++        <p>All Time: <span id="allTimeCount">0</span></p>
++      </div>
++    </div>
++  </div>
++  <script>
++  (function() {
++    const nicknameKey = 'avc_nick';
++    const entriesKey = 'avc_entries';
++    let entries = JSON.parse(localStorage.getItem(entriesKey) || '[]');
++
++    function showMain(nick) {
++      document.getElementById('nicknamePrompt').style.display = 'none';
++      document.getElementById('main').style.display = 'block';
++      document.getElementById('welcome').textContent = `Ave, ${nick}! Offer your prayers.`;
++      renderTotals();
++    }
++
++    const storedNick = localStorage.getItem(nicknameKey);
++    if (storedNick) {
++      showMain(storedNick);
++    } else {
++      document.getElementById('nicknamePrompt').style.display = 'block';
++    }
++
++    document.getElementById('saveNickname').addEventListener('click', function() {
++      const nick = document.getElementById('nicknameInput').value.trim();
++      if (nick) {
++        localStorage.setItem(nicknameKey, nick);
++        showMain(nick);
++      }
++    });
++
++    document.querySelectorAll('.buttons button').forEach(btn => {
++      btn.addEventListener('click', () => {
++        const count = parseInt(btn.dataset.count, 10);
++        const intention = document.getElementById('intention').value.trim();
++        entries.push({ time: Date.now(), count: count, intention: intention || null });
++        localStorage.setItem(entriesKey, JSON.stringify(entries));
++        document.getElementById('intention').value = '';
++        renderTotals();
++      });
++    });
++
++    function renderTotals() {
++      const now = new Date();
++      const todayStr = now.toISOString().slice(0, 10);
++      const weekStart = new Date(now);
++      weekStart.setDate(now.getDate() - 6);
++      weekStart.setHours(0, 0, 0, 0);
++      let today = 0, week = 0, all = 0;
++      entries.forEach(e => {
++        const d = new Date(e.time);
++        all += e.count;
++        const dateStr = d.toISOString().slice(0, 10);
++        if (dateStr === todayStr) today += e.count;
++        if (d >= weekStart) week += e.count;
++      });
++      document.getElementById('todayCount').textContent = today;
++      document.getElementById('weekCount').textContent = week;
++      document.getElementById('allTimeCount').textContent = all;
++    }
++  })();
++  </script>
++</body>
++</html>
